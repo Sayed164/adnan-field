@@ -228,7 +228,19 @@ body.pdfmode #pages{zoom:1!important}
 .st-late .rem-tag{background:#fde8e8;color:#a40000}.st-late{background:#fff8f8}.st-today .rem-tag{background:#fff4d6;color:#8a5a00}
 .st-done .rem-title{text-decoration:line-through;color:#8a96a3}
 @media(max-width:600px){.rem-item{flex-wrap:wrap}.rem-act{width:100%;justify-content:flex-start;padding-right:30px}.rem-form input,.rem-form button{font-size:16px}}
-@media print{.rem-modal{display:none!important}}
+.msg-modal{z-index:60}.msg-box{width:min(520px,96vw)}.msg-body{padding:14px 16px}.msg-body label,.msg-lb{display:block;font-size:14px;font-weight:600;color:#17212d;margin:0 0 6px}
+.msg-body textarea,.msg-body input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd5df;border-radius:10px;margin:0 0 14px;resize:none;background:#fff;color:#17212d}
+.msg-days{display:flex;gap:8px;margin-bottom:16px}.msg-days button{flex:1;min-height:44px;border:1px solid #cbd5df;border-radius:10px;background:#fff;color:#17212d;font-size:15px}.msg-days button.on{background:#071f53;border-color:#071f53;color:#fff}
+.msg-go{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:#126ca8;color:#fff;font-size:16px;font-weight:700}.msg-sh{margin-top:20px}
+.msg-row{border-top:1px solid #e4eaf0;padding:10px 0;display:flex;gap:10px;align-items:flex-start}.msg-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.msg-row .tx{font-size:15px;color:#17212d;white-space:pre-wrap}.msg-row small{display:block;font-size:12px;color:#566472;margin-top:3px}
+.msg-tag{display:inline-block;border-radius:7px;padding:2px 8px;font-size:12px;margin-top:5px;background:#e4eaf0;color:#33475b}.msg-tag.seen{background:#fff4d6;color:#7a4f00}.msg-tag.done{background:#e3f4e6;color:#1c5a2a}.msg-tag.wait{background:#fde8e8;color:#a40000}
+.msg-inrem{display:none;margin:12px 16px 0;width:auto}@media(pointer:coarse){.msg-inrem{display:block}}
+.fd-msgb{font-size:20px}@media(max-width:480px){.fd-bar .fd-count{min-width:0}}
+.msgpop{position:fixed;top:78px;left:18px;z-index:190;width:min(380px,calc(100vw - 36px));max-height:calc(100vh - 100px);overflow:auto;direction:rtl;background:#fff;border:2px solid #d69711;border-radius:14px;box-shadow:0 10px 40px #0005;color:#17212d}.msgpop[hidden]{display:none!important}
+.msgpop .it{padding:13px 16px;border-bottom:1px solid #eee3c8}.msgpop .it:last-child{border-bottom:0}.msgpop .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#7a4f00;font-weight:600}.msgpop .hd span+span{font-weight:400;color:#566472}
+.msgpop .tx{font-size:18px;font-weight:700;margin:7px 0 3px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.msgpop .mt{font-size:13px;color:#566472}.msgpop .bt{display:flex;gap:8px;margin-top:11px}.msgpop .bt button{min-height:38px;padding:6px 16px;border-radius:9px;border:1px solid #cbd5df;background:#fff;color:#17212d;font-size:14px;cursor:pointer}.msgpop .bt .ok{background:#126ca8;border-color:#126ca8;color:#fff;font-weight:700}
+.msgpop .nt{padding:9px 16px;background:#fff8e8;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eee3c8}
+@media print{.rem-modal,.msg-modal,.msgpop{display:none!important}}
 @media print{
 @page{size:A4 portrait;margin:0}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -614,8 +626,15 @@ Through Bank transfer to: Al Salam Bank / IBAN: BH89ALSA00436034150000</textarea
 <div class="modal" id="accModal" onclick="if(event.target===this)closeAccounts()"><div class="modal-box acc-box"><div class="modal-head"><h3>الحسابات</h3><button class="mini acc-tab" data-tab="invoice" onclick="ACC.tab='invoice';ACC.period=null;ACC.client='';drawAccounts()">الفواتير I</button><button class="mini acc-tab" data-tab="bulk" onclick="ACC.tab='bulk';ACC.period=null;ACC.client='';drawAccounts()">Invoice التسهيلات TI</button><button class="mini" onclick="closeAccounts()">إغلاق ✕</button></div>
 <div class="modal-body"><div class="acc-filters" id="accFilters"></div><div class="acc-cards" id="accCards"></div><div id="accTable"></div><div class="acc-two"><div><h4>حسب العميل</h4><div id="accClients"></div></div><div><h4>حسب الشهر</h4><div id="accMonths"></div></div></div></div>
 <div class="modal-foot"><button class="mini btn-blue" onclick="exportAccExcel()">تصدير Excel</button><button class="mini btn-blue" onclick="exportAccPDF()">تصدير PDF</button><span class="hint" style="margin:0">التسعيرات (Q) لا تُحسب كدخل. التصدير يشمل ما يظهر حسب الاختيارات الحالية.</span></div></div></div>
+<div class="msgpop" id="msgPop" role="alert" hidden></div>
+<div class="modal msg-modal" id="msgModal"><div class="modal-box msg-box"><div class="modal-head"><h3>📨 تذكير للمكتب</h3><button class="mini" onclick="msgClose()">إغلاق ✕</button></div><div class="modal-body msg-body">
+<label for="msg_t">ماذا تريد من المكتب؟</label><textarea id="msg_t" rows="3" maxlength="400" placeholder="مثال: أرسل التثمين للعميل قبل الظهر"></textarea>
+<label for="msg_c">رقم السيارة (اختياري)</label><input id="msg_c" autocomplete="off">
+<div class="msg-lb">الموعد</div><div class="msg-days" id="msgDays"><button type="button" data-d="0" onclick="msgDay(0)">اليوم</button><button type="button" data-d="1" onclick="msgDay(1)">غداً</button><button type="button" data-d="" onclick="msgDay('')">بدون</button></div>
+<button type="button" class="msg-go" id="msgGo" onclick="msgSend()">إرسال للمكتب</button>
+<div class="msg-lb msg-sh">ما أرسلته</div><div id="msgSent"></div></div></div></div>
 <div class="modal rem-modal" id="remModal" onclick="if(event.target===this)remClose()"><div class="modal-box rem-box"><div class="modal-head"><h3>⏰ تقارير مطلوبة</h3><span class="rem-tabs" id="remTabs"><button type="button" data-f="open" onclick="REM.show='open';remDraw()">المطلوبة</button><button type="button" data-f="done" onclick="REM.show='done';remDraw()">المنجزة</button><button type="button" data-f="all" onclick="REM.show='all';remDraw()">الكل</button></span><button class="mini" onclick="remClose()">إغلاق ✕</button></div>
-<div class="rem-form"><input id="rem_title" placeholder="التقرير المطلوب (مثال: تثمين عربي)" class="rem-wide"><input id="rem_client" placeholder="الجهة / العميل"><input id="rem_car" placeholder="رقم السيارة"><label class="rem-due">الموعد<input id="rem_due" type="date"></label><input id="rem_note" placeholder="ملاحظة (اختياري)" class="rem-wide"><div class="rem-btns"><button type="button" class="mini btn-blue" id="remAdd" onclick="remSubmit()">＋ إضافة</button><button type="button" class="mini" id="remCancel" onclick="remCancel()" hidden>إلغاء</button></div></div>
+<button type="button" class="msg-go msg-inrem" onclick="remClose();msgOpen()">📨 تذكير للمكتب</button><div class="rem-form"><input id="rem_title" placeholder="التقرير المطلوب (مثال: تثمين عربي)" class="rem-wide"><input id="rem_client" placeholder="الجهة / العميل"><input id="rem_car" placeholder="رقم السيارة"><label class="rem-due">الموعد<input id="rem_due" type="date"></label><input id="rem_note" placeholder="ملاحظة (اختياري)" class="rem-wide"><div class="rem-btns"><button type="button" class="mini btn-blue" id="remAdd" onclick="remSubmit()">＋ إضافة</button><button type="button" class="mini" id="remCancel" onclick="remCancel()" hidden>إلغاء</button></div></div>
 <div class="modal-body" id="remBody"></div><div class="modal-foot"><span class="hint" id="remWhere" style="margin:0"></span></div></div></div>
 <div class="modal" id="logModal" onclick="if(event.target===this)closeLog()"><div class="modal-box"><div class="modal-head"><h3>سجل الأرقام</h3><input id="logQ" type="search" placeholder="🔎 ابحث برقم السيارة أو العميل" oninput="drawLog()"><select id="logType" onchange="drawLog()"></select><button class="mini" onclick="setNext()">تعديل الرقم التالي</button><button class="mini" onclick="setLetter()">تغيير الحرف الافتراضي</button><button class="mini" onclick="closeLog()">إغلاق ✕</button></div><div class="modal-body" id="logBody"></div><div class="modal-foot"><button class="mini btn-blue" onclick="exportLog()">تصدير السجل Excel (CSV)</button><label class="upload mini">فتح ملف محفوظ<input type="file" accept=".json" onchange="openEditFile(event)"></label><span class="hint" style="margin:0" id="logWhere"></span></div></div></div>
 <div class="modal" id="colModal" style="z-index:50" onclick="if(event.target===this)closeCols()"><div class="modal-box" style="width:min(680px,96vw)"><div class="modal-head"><h3>أعمدة ملف Excel</h3><button class="mini" onclick="closeCols()">إغلاق ✕</button></div><div class="modal-body" id="colBody"></div><div class="modal-foot"><button class="mini btn-blue" onclick="saveCols()">حفظ</button><button class="mini" onclick="autoCols()">إعادة التعرف التلقائي</button></div></div></div>
@@ -629,10 +648,10 @@ Through Bank transfer to: Al Salam Bank / IBAN: BH89ALSA00436034150000</textarea
 <div class="modal" id="qrModal" style="z-index:75" onclick="if(event.target===this)qrClose()"><div class="modal-box" style="width:min(460px,96vw)"><div class="modal-head"><h3>📱 ربط هاتف بـ QR</h3><button class="mini" onclick="qrClose()">إغلاق ✕</button></div><div class="qr-body" id="qrBody"></div></div></div>
 <div class="qrs" id="qrsUI" hidden><video id="qrsV" playsinline muted autoplay></video><div class="qrs-frame"></div><div class="qrs-top"><span>مسح رمز المزامنة</span><button type="button" onclick="qrScanStop()" aria-label="إغلاق">✕</button></div><div class="qrs-msg" id="qrsMsg"></div></div>
 <div class="modal" id="shareModal" style="z-index:80" onclick="if(event.target===this)shareClose()"><div class="modal-box share-box"><div class="modal-head"><h3>📤 الـ PDF جاهز</h3><button class="mini" onclick="shareClose()">إغلاق ✕</button></div><div class="share-body"><div class="share-name" id="shareName"></div><button type="button" class="share-go" id="shareGo" onclick="shareGo()">📤 مشاركة — واتساب، البريد…</button><button type="button" class="share-dl" id="shareDl" onclick="shareSave()">⬇ حفظ في الهاتف</button><div class="hint" style="margin:0" id="shareHint"></div></div></div></div>
-<div id="field" class="fd" hidden><header class="fd-bar"><button class="fd-link" onclick="fdClose()">‹ التقرير الكامل</button><b>فحص ميداني</b><span style="display:flex;align-items:center;gap:6px"><button class="fd-link fd-setb" onclick="connTap()" aria-label="الإعداد"><span class="cdot"></span>⚙️<span class="cact" hidden>تفعيل</span><span class="set-n"></span></button><button class="fd-link fd-remb" onclick="remOpen()" aria-label="التذكيرات">⏰<span class="rem-n"></span></button><span class="fd-count" id="fdCount"></span></span></header><div class="fd-scroll" id="fdBody"></div><footer class="fd-foot"><button class="fd-btn2" id="fdSendBtn" onclick="fdSecondary()">إرسال</button><button class="fd-btn" id="fdSaveBtn" onclick="fdSaveCar()">حفظ السيارة والتالي</button></footer><input type="file" id="fdCam" accept="image/*" capture="environment" hidden><div class="cam" id="camUI" hidden><video id="camV" playsinline muted autoplay></video><div class="cam-flash" id="camF"></div><div class="cam-top"><button type="button" id="camX" aria-label="إغلاق">✕</button><span class="cam-count" id="camN"></span><button type="button" id="camT" hidden aria-label="الإضاءة">🔦</button></div><div class="cam-msg" id="camM"></div><div class="cam-q" id="camQ" hidden><span><b id="camQt"></b> <small id="camQn"></small></span><button type="button" id="camQs">تخطي</button></div><div class="cam-bar"><div class="cam-l"><div class="cam-thumb" id="camP"></div><button type="button" class="cam-star" id="camStar" aria-label="تمييز آخر صورة للتقرير">☆</button></div><button type="button" class="cam-shot" id="camS" aria-label="التقاط"></button><button type="button" class="cam-done" id="camD">تم ✓</button></div></div><input type="file" id="fdLib" accept="image/*" multiple hidden><input type="file" id="fdOcrIn" accept="image/*" capture="environment" hidden><input type="file" id="fdXls" accept=".xlsx,.xls,.csv" hidden></div><div class="fd-toast" id="fdToast" role="status"></div>
+<div id="field" class="fd" hidden><header class="fd-bar"><button class="fd-link" onclick="fdClose()">‹ التقرير الكامل</button><b>فحص ميداني</b><span style="display:flex;align-items:center;gap:6px"><button class="fd-link fd-setb" onclick="connTap()" aria-label="الإعداد"><span class="cdot"></span>⚙️<span class="cact" hidden>تفعيل</span><span class="set-n"></span></button><button class="fd-link fd-msgb" onclick="msgOpen()" aria-label="تذكير للمكتب">📨</button><button class="fd-link fd-remb" onclick="remOpen()" aria-label="التذكيرات">⏰<span class="rem-n"></span></button><span class="fd-count" id="fdCount"></span></span></header><div class="fd-scroll" id="fdBody"></div><footer class="fd-foot"><button class="fd-btn2" id="fdSendBtn" onclick="fdSecondary()">إرسال</button><button class="fd-btn" id="fdSaveBtn" onclick="fdSaveCar()">حفظ السيارة والتالي</button></footer><input type="file" id="fdCam" accept="image/*" capture="environment" hidden><div class="cam" id="camUI" hidden><video id="camV" playsinline muted autoplay></video><div class="cam-flash" id="camF"></div><div class="cam-top"><button type="button" id="camX" aria-label="إغلاق">✕</button><span class="cam-count" id="camN"></span><button type="button" id="camT" hidden aria-label="الإضاءة">🔦</button></div><div class="cam-msg" id="camM"></div><div class="cam-q" id="camQ" hidden><span><b id="camQt"></b> <small id="camQn"></small></span><button type="button" id="camQs">تخطي</button></div><div class="cam-bar"><div class="cam-l"><div class="cam-thumb" id="camP"></div><button type="button" class="cam-star" id="camStar" aria-label="تمييز آخر صورة للتقرير">☆</button></div><button type="button" class="cam-shot" id="camS" aria-label="التقاط"></button><button type="button" class="cam-done" id="camD">تم ✓</button></div></div><input type="file" id="fdLib" accept="image/*" multiple hidden><input type="file" id="fdOcrIn" accept="image/*" capture="environment" hidden><input type="file" id="fdXls" accept=".xlsx,.xls,.csv" hidden></div><div class="fd-toast" id="fdToast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-var APP_VERSION='2026-12-21';  // shown in the top bar; the page compares it with the one online
+var APP_VERSION='2026-12-26';  // shown in the top bar; the page compares it with the one online
 /* asset path; while «حفظ الكل» makes PDFs it uses the copies read from the program folder */
 var WEB_ASSETS=null,ONWEB=location.protocol!=='file:';const AS=n=>((window.__pdfAssets||ONWEB)&&window.ASSET_URLS&&ASSET_URLS[n])||(WEB_ASSETS&&WEB_ASSETS[n])||'vehicle-report-generator-assets/'+n;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -866,13 +885,17 @@ function fitArInvoice(){let el=$('.inv-ar');if(!el)return;let fs=14;el.style.fon
 
 /* ---------- English bulk invoice (multi-page) ---------- */
 const BULK_ONE=56,BULK_FIRST=64,BULK_MID=74,BULK_LAST=62;
+// how many table rows the notes box takes, measured with its real wrapped height
+function tiNoteRows(){let d=document.createElement('div');d.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
+d.innerHTML=`<article class="page" style="height:auto"><div class="content" style="height:auto"><div class="inv-en"><table class="table bulk">${'<tr><td>1</td></tr>'.repeat(10)}</table><div class="ti-note"><div class="terms-label">N</div>${FM('tiNote',{red:1})}</div></div></div></article>`;
+document.body.appendChild(d);let t=d.querySelector('table').getBoundingClientRect(),b=d.querySelector('.ti-note').getBoundingClientRect(),n=Math.ceil((b.bottom-t.bottom)/(t.height/10));d.remove();return n>0?n:4}
 function bulkInvoice(){let vs=sel.size?selectedVehicles():(val('reg')?[formVehicle()]:[]),N=vs.length,dfee=val('bFee');
 const feeOf=v=>{let o=feeOverride['bulk:'+v.key];return o!==undefined?o:(v.fee!==''?v.fee:dfee)};
 let total=vs.reduce((s,v)=>s+n(feeOf(v)),0),anyFee=vs.some(v=>feeOf(v)!=='');
 lastSum={ref:`${N} vehicles`,name:val('bTo'),client:val('bTo'),count:N,amount:total};const TL=k=>L('ti.'+k);
 // one page holds up to BULK_ONE rows with terms; otherwise the table continues over extra pages
-let noteTxt=val('tiNote').replace(/^!/gm,'').trim(),nRows=noteTxt?noteTxt.split('\n').length+3:0,ONE=BULK_ONE-nRows,LAST=BULK_LAST-nRows;
-let chunks=[];if(N<=ONE)chunks=[vs];else{chunks.push(vs.slice(0,BULK_FIRST));let rest=vs.slice(BULK_FIRST);while(rest.length>LAST){let take=Math.min(BULK_MID,rest.length-10);chunks.push(rest.slice(0,take));rest=rest.slice(take)}chunks.push(rest)}
+let noteTxt=val('tiNote').replace(/^!/gm,'').trim(),nRows=noteTxt?tiNoteRows():0,ONE=Math.max(0,BULK_ONE-nRows),LAST=Math.max(0,BULK_LAST-nRows);
+let chunks=[];if(N<=ONE)chunks=[vs];else{chunks.push(vs.slice(0,BULK_FIRST));let rest=vs.slice(BULK_FIRST);while(rest.length>LAST){let take=Math.min(BULK_MID,LAST<10?rest.length:rest.length-10);chunks.push(rest.slice(0,take));rest=rest.slice(take)}chunks.push(rest)}
 let head=()=>`<colgroup><col style="width:4%"><col style="width:14%"><col style="width:18%"><col style="width:8%"><col style="width:11%"><col style="width:12%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup><tr>${[1,2,3,4,5,6,7,8,9,10].map(h=>`<th>${TL('h'+h)}</th>`).join('')}</tr>`,k=0;
 return chunks.map((ch,p)=>{let last=p===chunks.length-1,body=ch.map(v=>{k++;let f=feeOf(v);return`<tr><td>${k}</td><td>${VF(v,'agreement')}</td><td>${VF(v,'vin')}</td><td>${VF(v,'reg')}</td><td>${VF(v,'make')}</td><td>${VF(v,'model')}</td><td>${VF(v,'year')}</td><td>${VF(v,'color')}</td><td>${v.key==='form'?F('bArea'):CF(v.key,'area',v.area||val('bArea'))}</td><td ${edAttrs('bulk',v.key).replace('class="ed','class="fee-cell ed')}>${f!==''?money(f):''}</td></tr>`}).join('');
 let top=p===0?`<div class="big">${TL('big')}</div><div class="head"><div><b>${TL('to')}</b> ${F('bTo')}${FM('bAddr',{cls:'addr'})}</div><div><b>${TL('date')}</b> ${F('date',{date:1,fmt:v=>dateShort(v,'-')})}</div></div><div class="sub">${TL('sub1')} ${N} ${TL('sub2')}</div><p style="margin:2px 0 5px">${TL('p1')} ${F('bEmailDate',{date:1,fallback:'date',fmt:v=>dateShort(v,'-')})}${TL('p2')} ${N} ${TL('p3')} ${F('bYard')} ${TL('p4')} ${N}.</p>`:`<div class="sub" style="margin-top:0">${TL('cont')} — ${p+1} / ${chunks.length}</div>`;
@@ -1063,7 +1086,7 @@ let num=parseInt(no);if(!isNaN(num)&&String(num)===no)l.counters[g]=Math.max(l.c
 if(T()==='invoiceAr'||T()==='quoteAr')l.companies=upsertCompany(l.companies);else if(T()==='invoiceBulk')l.companies=upsertCompany(l.companies,tiRec());
 let ticked=remAutoTick(l,entry);
 if(putLog(l)){refreshCompanyList();if(ticked)try{remBadge();if($('#remModal').classList.contains('open'))remDraw()}catch(e){}if(cloudOn())cloudPutEdit(`${sub}/${fname}`,state);if(FS_OK&&logState==='ok')writeQ=writeQ.then(()=>writeEditFile(sub,fname,state)).catch(e=>{console.error(e);alert('تم تسجيل الرقم، لكن تعذر حفظ ملف التعديل '+fname)});
- openedKey=null;$('#docNo').value=nextNo(g);$('#docLetter').value=defLetter(g);
+ if(T()==='invoiceBulk')$('#tiNote').value='';openedKey=null;$('#docNo').value=nextNo(g);$('#docLetter').value=defLetter(g);
  let cur=$('#records').value,nextCar=!window.__batchLog&&!reopened&&T()!=='invoiceBulk'&&rows.length&&cur!==''&&rows[+cur+1]?+cur+1:null;
  if(nextCar!==null){$('#records').value=nextCar;$('#records').onchange({target:$('#records')})}else render();
  if(nextCar!==null&&!manual)setTimeout(()=>alert(`تم الحفظ. انتقلنا للمركبة التالية في القائمة: ${nextCar+1}. ${val('reg')}`),50);
@@ -1097,7 +1120,7 @@ async function printReport(){if(cloudOn())await cloudPull(false);if(!cloudOn()&&
 /* ---------- full document state (used by drafts and by edit files) ---------- */
 const CHECKS=['showStamp','showSignature','showPaid','arMulti','withPhotos','tasNaming','showClientInfo'];
 function collectState(withPics){return{v:1,labels,rec:$('#records').value,fields:Object.fromEntries(ids.map(i=>[i,val(i)])),checks:Object.fromEntries(CHECKS.map(c=>[c,$('#'+c).checked])),invLang:lang(),ratings,conditionNotes,feeOverride,cellEdit,arExtra,rows,sel:[...sel],...(withPics?{pics:pics.filter(Boolean)}:{})}}
-function applyState(d){if(d.labels){labels=d.labels;saveLabels();$$('.lblpanel').forEach(b=>b.dataset.cur='')}Object.entries(d.fields||{}).forEach(([i,v])=>{if($('#'+i))$('#'+i).value=v});{let f=(d.fields||{}).fuel;if(f==='Turbo'||f==='Supercharge'){$('#fuel').value='Petrol';$('#asp').value=f==='Turbo'?'Turbo':'Supercharged'}else if(!(d.fields||{}).asp)$('#asp').value='NA'}if(d.type&&!(d.fields||{}).type)$('#type').value=d.type;
+function applyState(d){if(d.labels){labels=d.labels;saveLabels();$$('.lblpanel').forEach(b=>b.dataset.cur='')}Object.entries(d.fields||{}).forEach(([i,v])=>{if($('#'+i))$('#'+i).value=v});if(d.fields&&!('tiNote' in d.fields))$('#tiNote').value='';{let f=(d.fields||{}).fuel;if(f==='Turbo'||f==='Supercharge'){$('#fuel').value='Petrol';$('#asp').value=f==='Turbo'?'Turbo':'Supercharged'}else if(!(d.fields||{}).asp)$('#asp').value='NA'}if(d.type&&!(d.fields||{}).type)$('#type').value=d.type;
  if('arMulti' in d)$('#arMulti').checked=!!d.arMulti;if('withPhotos' in d)$('#withPhotos').checked=d.withPhotos;
  Object.entries(d.checks||{}).forEach(([c,v])=>{if($('#'+c))$('#'+c).checked=v});
  if(d.invLang){let r=$(`input[name=invLang][value=${d.invLang}]`);if(r)r.checked=true}
@@ -1367,7 +1390,7 @@ async function syncApply(v,onDone,o){o=o||{};let old=syncUrl;syncUrl=v;
 const CL_KEY='adnanCloudLog';
 let CL={v:0,base:null,state:'off',pending:false,busy:null,at:'',fileLog:null,pulled:false,timer:null,edits:0};
 function cloudOn(){try{return !!syncParts()}catch(e){return false}}
-const clIdle=()=>document.hidden||document.body.classList.contains('fd-on');  // phone in inspection mode: no need to keep the log fresh
+const clIdle=()=>(document.hidden&&!msgDesk())||document.body.classList.contains('fd-on');  // phone in inspection mode: no need to keep the log fresh
 const clClone=o=>JSON.parse(JSON.stringify(o));
 function clSave(){try{localStorage.setItem(CL_KEY,JSON.stringify({data:LOG,v:CL.v,base:CL.base,pending:CL.pending,at:CL.at}))}catch(e){}}
 function clStatus(){try{setDraw()}catch(e){}let el=$('#cloudStatus');if(!el)return;
@@ -1465,7 +1488,7 @@ function tiRefresh(){fillRecords();buildList();colSummary();render()}
 function tiBlank(){let v=prompt('عدد الصفوف في الجدول الفارغ:',rows.length||10);if(v===null)return;v=parseInt(v);if(isNaN(v)||v<1||v>500)return alert('اكتب رقماً من 1 إلى 500.');
  if(rows.length&&!confirm(`سيتم استبدال القائمة الحالية (${rows.length} صف) بجدول فارغ من ${v} صف. متابعة؟`))return;
  if(T()!=='invoiceBulk'){$('#type').value='invoiceBulk';$('#type').dispatchEvent(new Event('change'))}
- rows=Array.from({length:v},TI_BLANK);registerRows(rows);sel=new Set(rows.map((_,i)=>i));cellEdit={};Object.keys(feeOverride).forEach(k=>{if(k.startsWith('bulk:'))delete feeOverride[k]});lastExcelName='جدول فارغ';tiRefresh();
+ if(rows.length)$('#tiNote').value='';rows=Array.from({length:v},TI_BLANK);registerRows(rows);sel=new Set(rows.map((_,i)=>i));cellEdit={};Object.keys(feeOverride).forEach(k=>{if(k.startsWith('bulk:'))delete feeOverride[k]});lastExcelName='جدول فارغ';tiRefresh();
  setTimeout(()=>alert(`تم إنشاء جدول من ${v} صف. اكتب مباشرة في خانات الجدول على الصفحة.\nلإضافة أو حذف صفوف استخدم «＋ صف» و«－ صف».`),50)}
 function tiRows(d){if(d>0){let i=rows.length;rows.push(TI_BLANK());registerRows([rows[i]]);sel.add(i)}
  else{if(!rows.length)return;let i=rows.length-1,d0=rowData(rows[i]),ce=cellEdit['r'+i]||{};
@@ -1481,7 +1504,7 @@ const remList=()=>getLog().reminders||[];
 const remToday=()=>new Date().toISOString().slice(0,10);
 function remState(r){if(r.done)return'done';if(!r.due)return'open';let t=remToday();return r.due<t?'late':r.due===t?'today':'open'}
 function remBadge(){let open=remList().filter(r=>!r.done),hot=open.filter(r=>['late','today'].includes(remState(r))).length;
- $$('.rem-n').forEach(b=>{b.textContent=open.length?String(open.length):'';b.classList.toggle('hot',hot>0)})}
+ $$('.rem-n').forEach(b=>{b.textContent=open.length?String(open.length):'';b.classList.toggle('hot',hot>0)});try{msgCheck()}catch(e){}}
 function remSave(fn){let l=getLog();l.reminders=l.reminders||[];fn(l.reminders);if(putLog(l)){remDraw();remBadge();return true}return false}
 function remOpen(){REM.edit=null;remForm();remDraw();$('#remModal').classList.add('open');if(cloudOn())cloudPull(false).then(()=>{remDraw();remBadge()})}
 function remClose(){$('#remModal').classList.remove('open')}
@@ -1494,7 +1517,7 @@ function remSubmit(){let d={};['title','client','car','due','note'].forEach(k=>d
  if(ok){REM.edit=null;remForm()}}
 function remEdit(id){let r=remList().find(x=>x.id===id);if(!r)return;REM.edit=id;remForm(r);$('#rem_title').focus()}
 function remCancel(){REM.edit=null;remForm()}
-function remDone(id,v){remSave(L=>{let r=L.find(x=>x.id===id);if(r){r.done=v;r.doneAt=v?new Date().toISOString():''}})}
+function remDone(id,v){remSave(L=>{let r=L.find(x=>x.id===id);if(r){r.done=v;r.doneAt=v?new Date().toISOString():'';if(v&&r.from==='phone'&&!r.seen){r.seen=r.doneAt;r.seenBy=devName()}}})}
 function remDel(id){let r=remList().find(x=>x.id===id);if(!r||!confirm(`حذف التذكير «${r.title}»؟`))return;let at=remList().findIndex(x=>x.id===id),keep=JSON.parse(JSON.stringify(r));
  if(remSave(L=>{let i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1)}))undoOffer(`حُذف التذكير «${r.title}»`,()=>remSave(L=>{if(!L.some(x=>x.id===keep.id))L.splice(Math.min(at,L.length),0,keep)}))}
 function remStart(id){let r=remList().find(x=>x.id===id);if(!r)return;remClose();
@@ -1508,11 +1531,58 @@ function remDraw(){let L=remList().slice(),f=REM.show;
  $$('#remTabs button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));$('#remTabs [data-f=open]').textContent=`المطلوبة (${open})`;$('#remTabs [data-f=done]').textContent=`المنجزة (${done})`;
  let lab={late:'متأخر',today:'اليوم',open:'',done:'تم'};
  $('#remBody').innerHTML=shown.length?shown.map(r=>{let st=remState(r);return`<div class="rem-item st-${st}"><label class="rem-chk"><input type="checkbox" ${r.done?'checked':''} onchange="remDone('${r.id}',this.checked)" aria-label="منجز"></label>
-  <div class="rem-main"><div class="rem-title">${r.auto?'<b class="rem-tag rem-auto">تلقائي</b>':''}${esc(r.title)}</div>${r.doneDoc?`<div class="rem-autodone">✓ أُنجز تلقائياً عند تسجيل <bdi dir="ltr">${esc(r.doneDoc)}</bdi></div>`:''}<div class="rem-meta">${[r.client&&'🏢 '+esc(r.client),r.car&&'🚗 <bdi>'+esc(r.car)+'</bdi>',r.due&&`📅 ${remFmtDate(r.due)}${lab[st]?` <b class="rem-tag">${lab[st]}</b>`:''}`].filter(Boolean).join(' · ')}</div>${r.note?`<div class="rem-note">${esc(r.note)}</div>`:''}</div>
+  <div class="rem-main"><div class="rem-title">${r.auto?'<b class="rem-tag rem-auto">تلقائي</b>':''}${r.from==='phone'?'<b class="rem-tag rem-auto">من الهاتف</b>':''}${esc(r.title)}</div>${r.doneDoc?`<div class="rem-autodone">✓ أُنجز تلقائياً عند تسجيل <bdi dir="ltr">${esc(r.doneDoc)}</bdi></div>`:''}<div class="rem-meta">${[r.client&&'🏢 '+esc(r.client),r.car&&'🚗 <bdi>'+esc(r.car)+'</bdi>',r.due&&`📅 ${remFmtDate(r.due)}${lab[st]?` <b class="rem-tag">${lab[st]}</b>`:''}`].filter(Boolean).join(' · ')}</div>${r.note?`<div class="rem-note">${esc(r.note)}</div>`:''}</div>
   <div class="rem-act">${r.done?'':`<button class="mini" onclick="remStart('${r.id}')">ابدأ</button>`}<button class="mini" onclick="remEdit('${r.id}')">تعديل</button><button class="mini" onclick="remDel('${r.id}')" aria-label="حذف">🗑</button></div></div>`}).join('')
   :`<div class="hint" style="padding:18px;text-align:center">${f==='done'?'لا توجد تقارير منجزة.':'لا توجد تقارير مطلوبة 👍'}</div>`;
  $('#remWhere').textContent=cloudOn()?'☁️ القائمة مشتركة بين الهاتف وجهازي الكمبيوتر عبر Google Drive':'القائمة محفوظة على هذا الجهاز فقط — اربط Google Drive لتظهر على كل الأجهزة.'}
 setInterval(remBadge,60000);setTimeout(remBadge,800);
+/* ===== تذكير للمكتب: a short message from the phone that pops up on the office computers =====
+   Saved in the same shared reminders list with from:'phone'. seen/seenBy = someone pressed «استلمت» on a laptop.
+   Function declarations and var only: remBadge can run before this block is reached. */
+var MSG={day:0,told:{},notes:{},timer:null};
+function msgDesk(){try{return !matchMedia('(pointer:coarse)').matches}catch(e){return true}}
+function msgDate(k){let d=new Date();d.setDate(d.getDate()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function msgMine(){return remList().filter(r=>r.from==='phone').sort((a,b)=>a.created<b.created?1:-1)}
+function msgMeta(r){return[r.car&&'🚗 <bdi>'+esc(r.car)+'</bdi>',r.due&&'📅 '+(r.due===msgDate(0)?'اليوم':r.due===msgDate(1)?'غداً':remFmtDate(r.due))].filter(Boolean).join(' · ')}
+function msgWhen(r){let d=new Date(r.created),t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})+' '+t}
+/* phone side */
+function msgOpen(){if(!cloudOn()){fdToast('اربط الهاتف بالمكتب أولاً من ⚙️');if($('#field').hidden)alert('اربط الهاتف بالمكتب أولاً من «⚙️ الإعداد».');return}
+ msgDay(MSG.day);msgDraw();$('#msgModal').classList.add('open');msgPull();clearInterval(MSG.timer);MSG.timer=setInterval(()=>{if(!document.hidden)msgPull()},20000)}
+function msgClose(){clearInterval(MSG.timer);$('#msgModal').classList.remove('open')}
+function msgPull(){return cloudPull(false).then(()=>{msgDraw();remBadge()}).catch(()=>{})}
+function msgDay(k){MSG.day=k;$$('#msgDays button').forEach(b=>{let on=b.dataset.d===String(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function msgUp(id){return !!(CL.base&&(CL.base.reminders||[]).some(x=>x.id===id))}
+async function msgSend(){let t=$('#msg_t').value.trim(),c=$('#msg_c').value.trim();if(!t){$('#msg_t').focus();return alert('اكتب ما تريده من المكتب أولاً.')}
+ let id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ if(!remSave(L=>L.push({id,title:t,client:'',car:c,due:MSG.day===''?'':msgDate(MSG.day),note:'',done:false,created:new Date().toISOString(),from:'phone',by:devName()})))return;
+ $('#msg_t').value='';$('#msg_c').value='';msgDay(0);msgDraw();if(CL.busy)await CL.busy;msgDraw();
+ msgSay(msgUp(id)?'وصل التذكير للمكتب ✓':CL.state==='key'?'مفتاح المكتب تغيّر — امسح رمز QR الجديد من ⚙️':'لا يوجد اتصال — سيُرسل التذكير تلقائياً')}
+function msgSay(m){fdToast(m);if($('#field').hidden){let t=$('#msgGo'),o='إرسال للمكتب';t.textContent=m;setTimeout(()=>t.textContent=o,2500)}}
+function msgDraw(){let L=msgMine(),h=L.slice(0,20).map(r=>{let up=msgUp(r.id),st=r.done?['done','✓ تم']:r.seen?['seen','استلمه المكتب']:up?['','أُرسل']:['wait','بانتظار الإنترنت'];
+  return`<div class="msg-row"><div><div class="tx">${esc(r.title)}</div><small>${[msgWhen(r),msgMeta(r)].filter(Boolean).join(' · ')}</small><span class="msg-tag ${st[0]}">${st[1]}</span></div>${r.done||r.seen?'':`<button type="button" class="mini" onclick="remDel('${esc(r.id)}');msgDraw()" aria-label="حذف">🗑</button>`}</div>`}).join('');
+ $('#msgSent').innerHTML=h||'<div class="hint">لم ترسل شيئاً بعد.</div>'}
+/* a reminder that could not go up (weak signal) is tried again; phones in inspection mode had no retry before */
+setInterval(()=>{if(cloudOn()&&CL.pending&&!CL.busy&&CL.state!=='key'&&!msgDesk()&&!document.hidden&&navigator.onLine)cloudPush().then(()=>{if($('#msgModal').classList.contains('open'))msgDraw()}).catch(()=>{})},20000);
+/* office side */
+function msgCheck(){if(!MSG)return;if($('#msgModal').classList.contains('open'))msgDraw();if(!msgDesk())return;
+ let L=cloudOn()?remList().filter(r=>r.from==='phone'&&!r.done&&!r.seen).sort((a,b)=>a.created<b.created?1:-1):[],ids=L.map(r=>r.id),fresh=L.filter(r=>!MSG.told[r.id]);
+ Object.keys(MSG.notes).forEach(id=>{if(!ids.includes(id)){try{MSG.notes[id].close()}catch(e){}delete MSG.notes[id]}});
+ let sig=JSON.stringify(L)+msgPerm();if(sig!==MSG.sig){MSG.sig=sig;msgPopDraw(L)}
+ if(fresh.length){fresh.forEach(r=>MSG.told[r.id]=1);msgBeep();if(document.hidden||!document.hasFocus())fresh.slice(0,3).forEach(msgNotify)}}
+function msgPopDraw(L){let p=$('#msgPop');p.hidden=!L.length;if(!L.length){p.innerHTML='';return}
+ p.innerHTML=L.slice(0,4).map(r=>`<div class="it"><div class="hd"><span>🔔 تذكير جديد من الهاتف</span><span>${msgWhen(r)}</span></div><div class="tx">${esc(r.title)}</div><div class="mt">${msgMeta(r)}</div><div class="bt"><button type="button" class="ok" onclick="msgSeen('${esc(r.id)}')">استلمت</button>${r.car?`<button type="button" onclick="msgStart('${esc(r.id)}')">ابدأ التقرير</button>`:''}</div></div>`).join('')
+  +(L.length>4?`<div class="nt"><span>و${L.length-4} غيرها في «⏰ التذكيرات»</span></div>`:'')
+  +(msgPerm()==='default'?'<div class="nt"><span>لتصلك التذكيرات والبرنامج مصغّر:</span><button type="button" class="mini btn-blue" onclick="msgAsk()">تفعيل الإشعارات</button></div>':'')}
+function msgSeen(id){return remSave(L=>{let r=L.find(x=>x.id===id);if(r&&!r.seen){r.seen=new Date().toISOString();r.seenBy=devName()}})}
+function msgStart(id){let r=remList().find(x=>x.id===id),cur=val('reg').trim();
+ if(r&&cur&&normCar(cur)!==normCar(r.car)&&!confirm(`التقرير المفتوح الآن للسيارة ${cur}.\nسيتغيّر رقم السيارة فيه إلى ${r.car}. متابعة؟`))return;if(msgSeen(id)){try{homeClose()}catch(e){}remStart(id)}}
+function msgBeep(){try{let C=MSG.ac=MSG.ac||new AudioContext();C.resume&&C.resume().catch(()=>{});[[0,880],[.18,1175]].forEach(([t,f])=>{let o=C.createOscillator(),g=C.createGain(),n=C.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.25,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.4);o.connect(g).connect(C.destination);o.start(n);o.stop(n+.45)})}catch(e){}}
+function msgPerm(){return ONWEB&&'Notification'in window?Notification.permission:'none'}
+function msgNotify(r){if(msgPerm()!=='granted')return;try{let n=new Notification('📨 تذكير جديد من الهاتف',{body:r.title+(r.car?'\nالسيارة: '+r.car:''),tag:'adnan-'+r.id,requireInteraction:true,dir:'rtl',lang:'ar'});n.onclick=()=>{window.focus();n.close()};MSG.notes[r.id]=n}catch(e){console.error(e)}}
+async function msgAsk(){try{await Notification.requestPermission()}catch(e){}MSG.sig='';msgCheck();setDraw();if(msgPerm()==='granted')msgTest();else if(msgPerm()==='denied')alert('الإشعارات ممنوعة لهذا الموقع. اضغط الأيقونة بجانب عنوان الصفحة في Chrome ← الإشعارات ← سماح.')}
+function msgTest(){msgBeep();msgNotify({id:'test',title:'هكذا يظهر تذكير الهاتف على هذا الكمبيوتر ✓'})}
+function msgRowHTML(){let p=msgPerm(),d={granted:'مفعّلة — تظهر تذكيرات الهاتف حتى لو كان البرنامج مصغّراً. يجب أن يبقى Chrome مفتوحاً.',default:'فعّلها مرة واحدة لتصلك تذكيرات الهاتف والبرنامج مصغّر.',denied:'ممنوعة. اضغط الأيقونة بجانب عنوان الصفحة في Chrome ← الإشعارات ← سماح.',none:'تعمل فقط عند فتح البرنامج من الرابط. على هذا الملف يظهر التذكير داخل البرنامج فقط.'}[p];
+ return`<div class="set-act"><span class="set-ic">🔔</span><div class="set-tx"><b>إشعارات تذكيرات الهاتف</b><small>${d}</small></div><span class="set-btns">${p==='default'?'<button type="button" class="mini btn-blue" id="msgAskBtn" onclick="msgAsk()">تفعيل</button>':p==='granted'?'<button type="button" class="mini" onclick="msgTest()">تجربة</button>':''}</span></div>`}
 
 /* ---------------- laptop ---------------- */
 let syncPhoneLists=[],syncLoadedLists=new Set(),lastExcelName='',syncInboxItems=[],syncOpened=new Set(),syncTimer=null;
@@ -1917,6 +1987,7 @@ function setDraw(){setBadge();let m=$('#setModal');if(!m||!m.classList.contains(
  let h=it.map((x,i)=>`<div class="set-item ${x.ok===true?'ok':x.ok===false?'no':'wait'}"><span class="set-ic">${x.ok===true?'✓':x.ok===false?(i+1):'…'}</span><div class="set-tx"><b>${x.t}</b><small>${x.d}</small></div><span class="set-btns">${x.ok!==true?setBtn(x.fix,'btn-blue'):''}${setBtn(x.fix2)}</span></div>`).join('');
  if(!ph&&syncOn())h+=`<div class="set-act"><span class="set-ic">📱</span><div class="set-tx"><b>ربط هاتف</b><small>اعرض رمز QR ثم امسحه من الهاتف — لا حاجة لنسخ أي رابط.</small></div><span class="set-btns"><button type="button" class="mini btn-blue" onclick="qrShow()">📱 ربط هاتف بـ QR</button></span></div>`;
  if(!ph&&syncOn()&&CL.state!=='key'&&!SET.welcome)h+=bkRowHTML()+`<div class="set-act"><span class="set-ic">🔑</span><div class="set-tx"><b>مفتاح المكتب</b><small>إذا وصل رابط المزامنة أو صورة رمز QR لشخص آخر، غيّر المفتاح. الرابط القديم يتوقف فوراً، والأجهزة الأخرى تُربط من جديد (الكمبيوتر باختيار المجلد، الهاتف بمسح QR).</small></div><span class="set-btns"><button type="button" class="mini" id="keyBtn" onclick="keyChange()">تغيير المفتاح</button></span></div>`;
+ if(!SET.welcome&&syncOn()&&msgDesk())h+=msgRowHTML();
  if(!SET.welcome)h+=devRowHTML();
  h+=`<div class="set-light"><span class="cdot ${lv[0]}"></span>${esc(lv[1])}</div>`;
  h+=`<div class="set-info">📶 العمل بدون إنترنت: ${ONWEB?(navigator.serviceWorker&&navigator.serviceWorker.controller?'جاهز على هذا الجهاز':'يتفعّل بعد فتح الرابط مرة ثانية'):'الملف على الهارد يعمل دائماً بدون إنترنت'} · النسخة <span dir="ltr">v${APP_VERSION}</span>${ONWEB&&!ph?'<br>💡 اقتراح: في Chrome يمكنك تثبيت البرنامج كتطبيق (زر التثبيت في شريط العنوان) ليفتح من سطح المكتب.':''}</div>`;
@@ -2059,10 +2130,10 @@ function docCars(){let t=T(),a=[];try{if(t==='invoiceBulk')a=(sel.size?selectedV
  else a=[val('reg')]}catch(e){a=[val('reg')]}return[...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))]}
 /* a logged document ticks off every open reminder for the same car */
 function remAutoTick(l,e){let cs=(e.cars||[]).map(normCar).filter(Boolean),n=0;if(!cs.length)return 0;
- (l.reminders||[]).forEach(r=>{if(!r.done&&r.car&&cs.includes(normCar(r.car))){r.done=true;r.doneAt=new Date().toISOString();r.doneDoc=fmtNo(e);n++}});return n}
+ (l.reminders||[]).forEach(r=>{if(!r.done&&r.from!=='phone'&&r.car&&cs.includes(normCar(r.car))){r.done=true;r.doneAt=new Date().toISOString();r.doneDoc=fmtNo(e);n++}});return n}
 /* cars sent to the phone become reminders (skipping cars that already have an open one) */
 function remAutoFromList(cars,name,lid){if(!cars||!cars.length)return 0;let l=getLog();l.reminders=l.reminders||[];
- let open=new Set(l.reminders.filter(r=>!r.done&&r.car).map(r=>normCar(r.car))),now=new Date().toISOString(),n=0;
+ let open=new Set(l.reminders.filter(r=>!r.done&&r.from!=='phone'&&r.car).map(r=>normCar(r.car))),now=new Date().toISOString(),n=0;
  cars.forEach(c=>{let reg=String(c.reg||'').trim(),k=normCar(reg);if(!k||open.has(k))return;open.add(k);n++;
   l.reminders.push({id:'a'+String(lid||Date.now()).replace(/\W/g,'')+'_'+k,auto:true,title:'تقرير سيارة '+reg+([c.make,c.model,c.year].filter(Boolean).length?' — '+[c.make,c.model,c.year].filter(Boolean).join(' '):''),client:String(c.owner||'').trim(),car:reg,due:'',note:`أُرسلت إلى الهاتف ضمن «${String(name||'').replace(/ — .*$/,'')}»`,done:false,created:now})});
  if(n&&putLog(l)){try{remBadge();if($('#remModal').classList.contains('open'))remDraw()}catch(e){}}return n}
@@ -2082,7 +2153,7 @@ function batchInvoice(){if(!BATCH)return;let b=BATCH,cars=b.cars.map(c=>{let f=(
  if(!cars.length)return alert('لا توجد سيارات في هذه الدفعة.');
  if(!confirm(`إنشاء Invoice التسهيلات لـ ${carsTxt(cars.length)} من دفعة «${b.name}»؟\nستحل هذه السيارات محل قائمة السيارات الحالية في النموذج (الدفعة تبقى محفوظة).`))return;
  let name=b.name;batchExit();$('#type').value='invoiceBulk';$('#type').dispatchEvent(new Event('change'));
- rows=cars;registerRows(rows);sel=new Set(rows.map((_,i)=>i));cellEdit={};Object.keys(feeOverride).forEach(k=>{if(k.startsWith('bulk:'))delete feeOverride[k]});lastExcelName=name;
+ $('#tiNote').value='';rows=cars;registerRows(rows);sel=new Set(rows.map((_,i)=>i));cellEdit={};Object.keys(feeOverride).forEach(k=>{if(k.startsWith('bulk:'))delete feeOverride[k]});lastExcelName=name;
  $('#date').value=new Date().toISOString().slice(0,10);fillRecords();buildList();colSummary();render();$('.preview-wrap').scrollTop=0;window.scrollTo({top:0});
  setTimeout(()=>alert(`تم تجهيز Invoice التسهيلات بـ ${carsTxt(cars.length)} من الدفعة.\nراجع «To» والسعر (Fee per vehicle) ثم صدّر PDF.`),50)}
 
@@ -2102,7 +2173,7 @@ async function homeDraw(){if(!homeOn())return;let lv=connLevel(),on=syncOn(),car
  // reminders
  let open=remList().filter(r=>!r.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0),hot=open.filter(r=>['late','today'].includes(remState(r)));
  let lab={late:'متأخر',today:'اليوم'};
- let c2=card('⏰','تقارير مطلوبة',open.length,hot.length>0,open.length?(hot.length?`<div class="home-empty" style="color:#c00">${hot.length} موعدها اليوم أو متأخرة</div>`:'')+open.slice(0,5).map(r=>`<div class="home-row"><span class="t">${r.auto?'🔄 ':''}${esc(r.title)} ${lab[remState(r)]?`<b class="rem-tag" style="background:#fde8e8;color:#a40000">${lab[remState(r)]}</b>`:''}</span><button class="mini" onclick="homeClose();remStart('${r.id}')">ابدأ</button></div>`).join(''):'<div class="home-empty">لا توجد تقارير مطلوبة 👍</div>',`<button class="mini" onclick="homeClose();remOpen()">كل التذكيرات</button>`);
+ let c2=card('⏰','تقارير مطلوبة',open.length,hot.length>0,open.length?(hot.length?`<div class="home-empty" style="color:#c00">${hot.length} موعدها اليوم أو متأخرة</div>`:'')+open.slice(0,5).map(r=>`<div class="home-row"><span class="t">${r.auto?'🔄 ':r.from==='phone'?'📨 ':''}${esc(r.title)} ${lab[remState(r)]?`<b class="rem-tag" style="background:#fde8e8;color:#a40000">${lab[remState(r)]}</b>`:''}</span><button class="mini" onclick="homeClose();remStart('${r.id}')">ابدأ</button></div>`).join(''):'<div class="home-empty">لا توجد تقارير مطلوبة 👍</div>',`<button class="mini" onclick="homeClose();remOpen()">كل التذكيرات</button>`);
  // invoices
  let inv=['invoice','bulk'].flatMap(g=>accRows(g)),unpaid=inv.filter(r=>!r.paid),over=unpaid.filter(r=>r.over),sum=a=>money(a.reduce((s,r)=>s+r.amount,0));
  let c3=card('💰','فواتير غير مدفوعة',unpaid.length,over.length>0,unpaid.length?`<div class="home-row"><span class="t">غير مدفوعة: <b>${sum(unpaid)} د.ب</b> <small>(${unpaid.length})</small></span></div><div class="home-row"><span class="t" style="${over.length?'color:#c00':''}">متأخرة: <b>${sum(over)} د.ب</b> <small>(${over.length})</small></span></div>`:'<div class="home-empty">كل الفواتير مدفوعة.</div>',
